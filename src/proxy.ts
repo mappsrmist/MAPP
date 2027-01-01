@@ -5,10 +5,12 @@ import { PORTAL_HOME, type Role } from "@/lib/config";
 const SECTIONS = ["student", "faculty", "admin"];
 
 /**
- * Maintenance mode: OFF by default. Set MAINTENANCE_MODE=on (also accepts true/1/yes) in the environment and
- * redeploy to close the portal. While on, no auth/DB call is made at all. Read per request, not at startup.
+ * Closed / maintenance mode: ON by default so the portal is completely closed in hosting.
+ * Set MAINTENANCE_MODE=off (also accepts false/0/no) in the environment and redeploy to reopen.
+ * While closed, no auth/DB call is made at all. Read per request, not at startup.
  */
-const maintenanceOn = () => ["on", "true", "1", "yes"].includes((process.env.MAINTENANCE_MODE ?? "").trim().toLowerCase());
+const maintenanceOn = () =>
+  !["off", "false", "0", "no"].includes((process.env.MAINTENANCE_MODE ?? "").trim().toLowerCase());
 
 /**
  * Route protection (Next.js 16 "proxy", formerly middleware):
@@ -22,7 +24,7 @@ export async function proxy(request: NextRequest) {
     const { pathname } = request.nextUrl;
     if (pathname.startsWith("/api/")) {
       return NextResponse.json(
-        { error: "Under maintenance. Please try again later." },
+        { error: "MAPP portal is closed." },
         { status: 503, headers: { "Retry-After": "3600", "Cache-Control": "no-store" } },
       );
     }
