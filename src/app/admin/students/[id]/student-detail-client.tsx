@@ -295,7 +295,7 @@ export function StudentDetailClient({ id }: { id: string }) {
             </div>
           </>
         ) : (
-          <p className="text-sm text-muted-foreground">No application form has been started by this student's team.</p>
+          <p className="text-sm text-muted-foreground">No application form has been started by this student&apos;s team.</p>
         )}
       </Section>
     </>
